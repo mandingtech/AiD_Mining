@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIMEXMIN 2026 — 22 dias</title>
+<meta name="description" content="Uma plataforma. Sete camadas. Um ranking. Inteligência mineral como você nunca viu.">
+<meta property="og:title" content="22 dias para o SIMEXMIN 2026">
+<meta property="og:description" content="E se o dado mineral nascesse auditável? Da sonda ao mercado de capitais. Sem intermediários.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Newsreader:ital,wght@1,300&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ore:#E85D24;--gold:#C8860A;--gold-lt:#E8B23A;--cyan:#00C2D4;--e9:#141412;--e8:#242420;--e4:#9C9C94;--teal:#1A6B6B;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--e9);color:#fff;font-family:'Outfit',sans-serif;overflow:hidden;width:100vw;height:100vh;}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:200;background:var(--e9);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity 0.8s;}
+.play-ring{width:64px;height:64px;border-radius:50%;border:2px solid rgba(232,93,36,0.4);display:flex;align-items:center;justify-content:center;margin:32px auto 0;animation:pulse-ring 2s infinite;}
+.play-tri{width:0;height:0;border-left:16px solid var(--ore);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px;}
+@keyframes pulse-ring{0%,100%{transform:scale(1);opacity:0.7;}50%{transform:scale(1.1);opacity:1;}}
+
+.scene{position:relative;width:100%;height:100%;}
+.grad-bg{position:absolute;inset:0;background:linear-gradient(180deg,var(--ore) 0%,#F5A050 40%,#FBE0B8 100%);opacity:0;transition:opacity 2s;}
+.scanlines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,rgba(0,194,212,0.03) 3px,rgba(0,194,212,0.03) 4px);pointer-events:none;z-index:50;}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.04) 1px,transparent 1px);background-size:40px 40px;opacity:0;transition:opacity 1s;}
+
+.scratch{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;}
+.scratch.active{animation:scratchFlash 0.08s linear;}
+@keyframes scratchFlash{0%{opacity:0;}10%{opacity:1;background:linear-gradient(90deg,transparent 20%,rgba(0,194,212,0.15) 20.5%,transparent 21%);}30%{opacity:0;}50%{opacity:1;background:linear-gradient(90deg,transparent 65%,rgba(232,93,36,0.1) 65.3%,transparent 65.6%);}70%{opacity:0;}90%{opacity:1;background:linear-gradient(0deg,transparent 40%,rgba(255,255,255,0.03) 40.2%,transparent 40.4%);}100%{opacity:0;}}
+.hglitch{position:fixed;left:0;right:0;height:2px;background:rgba(0,194,212,0.2);pointer-events:none;z-index:55;opacity:0;transition:opacity 0.05s;}
+
+.phase{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;opacity:0;transition:opacity 1s;pointer-events:none;}
+.phase.active{opacity:1;pointer-events:auto;}
+.mountain-svg{width:200px;height:200px;opacity:0;transform:scale(0.8);transition:all 1.5s;}
+.mountain-svg.show{opacity:1;transform:scale(1);}
+.question{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.15em;text-transform:uppercase;color:var(--e9);opacity:0.6;margin-bottom:24px;}
+.p1-title{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.1;color:var(--e9);letter-spacing:-0.03em;}
+.p1-title em{font-family:'Newsreader',serif;font-weight:300;font-style:italic;color:var(--e4);}
+.cap-grid{display:flex;flex-direction:column;gap:14px;align-items:center;margin-top:32px;}
+.cap-item{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--e9);background:rgba(255,255,255,0.15);backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,0.08);border-radius:24px;padding:8px 18px;opacity:0;transform:translateX(-20px);transition:all 0.6s;}
+.cap-item.show{opacity:1;transform:translateX(0);}
+.ci{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.ci.o{background:rgba(232,93,36,0.2);border:1px solid var(--ore);}
+.ci.c{background:rgba(0,194,212,0.15);border:1px solid var(--cyan);}
+.ci.g{background:rgba(200,134,10,0.2);border:1px solid var(--gold);}
+.layers-stack{display:flex;flex-direction:column;gap:6px;width:min(400px,80vw);}
+.layer-bar{height:28px;border-radius:4px;display:flex;align-items:center;padding:0 12px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:#fff;opacity:0;transform:scaleX(0);transform-origin:left;transition:all 0.8s;}
+.layer-bar.show{opacity:1;transform:scaleX(1);}
+.diamond-alert{font-size:clamp(36px,7vw,72px);font-weight:800;letter-spacing:-0.02em;opacity:0;transform:scale(0.5);transition:all 0.5s;}
+.diamond-alert.show{opacity:1;transform:scale(1);}
+.diamond-alert .np{color:var(--ore);}
+.diamond-sub{font-family:'IBM Plex Mono',monospace;font-size:clamp(10px,1.5vw,14px);color:var(--e4);letter-spacing:0.08em;text-transform:uppercase;margin-top:12px;opacity:0;transition:opacity 0.5s 0.3s;}
+.diamond-sub.show{opacity:1;}
+.countdown{font-weight:800;font-size:clamp(48px,8vw,80px);line-height:1;}
+.countdown span{color:var(--ore);}
+.countdown-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--e8);opacity:0.7;margin:8px 0 24px;}
+.cta-text{font-size:15px;color:var(--e8);opacity:0.8;line-height:1.6;margin-bottom:20px;}
+.cta-btn{display:inline-flex;align-items:center;gap:8px;background:var(--e9);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;padding:14px 28px;border-radius:6px;border:none;cursor:pointer;text-decoration:none;transition:all 0.3s;}
+.cta-btn:hover{background:var(--teal);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.15);}
+#terrainCanvas{position:absolute;bottom:0;left:0;right:0;height:25%;z-index:2;opacity:0;transition:opacity 1.5s;}
+.replay-btn{position:fixed;bottom:16px;right:16px;background:rgba(232,93,36,0.15);border:1px solid rgba(232,93,36,0.3);color:var(--ore);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 16px;border-radius:8px;cursor:pointer;z-index:100;opacity:0;transition:opacity 0.5s;}
+
+/* ════ LEAD CAPTURE MODAL ════ */
+.modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(20,20,18,0.85);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;opacity:0;transition:opacity 0.4s;}
+.modal-overlay.open{display:flex;opacity:1;}
+.modal{background:#fff;border-radius:16px;padding:40px;max-width:440px;width:90%;position:relative;color:var(--e9);}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:24px;cursor:pointer;color:var(--e4);line-height:1;}
+.modal-close:hover{color:var(--e9);}
+.modal h2{font-size:24px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px;}
+.modal h2 span{color:var(--ore);}
+.modal p{font-size:13px;color:var(--e4);margin-bottom:24px;line-height:1.5;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--e4);margin-bottom:6px;}
+.field input{width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:8px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--e9);outline:none;transition:border-color 0.2s;}
+.field input:focus{border-color:var(--ore);}
+.submit-btn{width:100%;padding:14px;background:var(--ore);color:#fff;border:none;border-radius:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;margin-top:8px;}
+.submit-btn:hover{background:var(--teal);transform:translateY(-1px);}
+.submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.success-msg{text-align:center;padding:20px 0;}
+.success-msg .check{font-size:48px;margin-bottom:12px;}
+.success-msg h3{font-size:20px;font-weight:800;color:var(--ore);margin-bottom:8px;}
+.success-msg p{font-size:13px;color:var(--e4);line-height:1.5;}
+.privacy{font-size:10px;color:#bbb;text-align:center;margin-top:12px;line-height:1.4;}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" onclick="startFilm()">
+  <div style="text-align:center;">
+    <svg width="120" height="120" viewBox="0 0 200 200" fill="none">
+      <polygon points="100,15 175,185 25,185" fill="#2A2A24"/>
+      <polygon points="100,15 175,185 25,185" stroke="#C8860A" stroke-width="1.5" fill="none" opacity="0.5"/>
+      <line x1="45" y1="150" x2="155" y2="150" stroke="#00C2D4" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.4"/>
+      <line x1="55" y1="130" x2="145" y2="130" stroke="#00C2D4" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.3"/>
+      <circle cx="80" cy="150" r="2.5" fill="#00C2D4" opacity="0.7"/>
+      <circle cx="100" cy="150" r="2.5" fill="#00C2D4" opacity="0.7"/>
+      <circle cx="120" cy="150" r="2.5" fill="#00C2D4" opacity="0.7"/>
+      <polygon points="100,75 112,100 100,125 88,100" stroke="#C8860A" stroke-width="1.2" fill="rgba(200,134,10,0.1)"/>
+      <circle cx="100" cy="3" r="4" stroke="#00C2D4" stroke-width="0.8" fill="none" opacity="0.6"/>
+      <circle cx="100" cy="3" r="1.5" fill="#00C2D4" opacity="0.8"/>
+    </svg>
+    <div class="play-ring"><div class="play-tri"></div></div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#5C5C56;margin-top:12px;letter-spacing:0.06em;">TAP TO START</div>
+  </div>
+</div>
+
+<!-- SCENE -->
+<div class="scene">
+  <div class="grad-bg" id="gradBg"></div>
+  <div class="scanlines"></div>
+  <div class="grid-bg" id="gridBg"></div>
+  <div class="scratch" id="scratch"></div>
+  <div class="hglitch" id="hglitch" style="top:30%;"></div>
+
+  <div class="phase active" id="phase0">
+    <svg class="mountain-svg" id="mtnSvg" viewBox="0 0 200 200" fill="none">
+      <polygon points="100,15 175,185 25,185" fill="#2A2A24"/>
+      <polygon points="100,15 175,185 25,185" stroke="#C8860A" stroke-width="1.5" fill="none" opacity="0.5"/>
+      <line x1="45" y1="150" x2="155" y2="150" stroke="#00C2D4" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.4"/>
+      <line x1="55" y1="130" x2="145" y2="130" stroke="#00C2D4" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.3"/>
+      <line x1="65" y1="110" x2="135" y2="110" stroke="#00C2D4" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.2"/>
+      <circle cx="80" cy="150" r="2.5" fill="#00C2D4" opacity="0.7"/><circle cx="100" cy="150" r="2.5" fill="#00C2D4" opacity="0.7"/><circle cx="120" cy="150" r="2.5" fill="#00C2D4" opacity="0.7"/>
+      <polygon points="100,75 112,100 100,125 88,100" stroke="#C8860A" stroke-width="1.2" fill="rgba(200,134,10,0.1)"/>
+      <circle cx="100" cy="3" r="4" stroke="#00C2D4" stroke-width="0.8" fill="none" opacity="0.6"/><circle cx="100" cy="3" r="1.5" fill="#00C2D4" opacity="0.8"/>
+      <line x1="100" y1="15" x2="100" y2="7" stroke="#00C2D4" stroke-width="0.5" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="phase" id="phase1">
+    <div class="question">E se o dado mineral nascesse auditável?</div>
+    <div class="p1-title">Da sonda ao <em>mercado de capitais.</em><br>Sem intermediários.</div>
+  </div>
+
+  <div class="phase" id="phase2">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--e9);opacity:0.5;margin-bottom:16px;">7 CAMADAS · 1 RANKING</div>
+    <div class="cap-grid" id="capGrid">
+      <div class="cap-item"><div class="ci o">◆</div>Rastreabilidade de primeira origem</div>
+      <div class="cap-item"><div class="ci c">⟁</div>Visão computacional 4D na lavra</div>
+      <div class="cap-item"><div class="ci o">⊕</div>ML patenteado para argilas iônicas</div>
+      <div class="cap-item"><div class="ci c">≋</div>Geofísica · Geoquímica · Pedologia</div>
+      <div class="cap-item"><div class="ci g">⬡</div>Ranking técnico-econômico automático</div>
+      <div class="cap-item"><div class="ci g">↗</div>Valoração auditável — NP Ore-V</div>
+      <div class="cap-item"><div class="ci c">☍</div>Marketplace de ativos certificados</div>
+    </div>
+  </div>
+
+  <div class="phase" id="phase3">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--e9);opacity:0.4;margin-bottom:20px;">ANÁLISE MULTILAYER</div>
+    <div class="layers-stack" id="layersStack">
+      <div class="layer-bar" style="background:rgba(196,75,24,0.7);width:100%;">00 CRAWLER</div>
+      <div class="layer-bar" style="background:rgba(232,93,36,0.65);width:92%;">01 GEOFÍSICA</div>
+      <div class="layer-bar" style="background:rgba(245,132,72,0.6);width:85%;">02 GEOQUÍMICA</div>
+      <div class="layer-bar" style="background:rgba(212,135,90,0.55);width:78%;">03 PEDOLOGIA</div>
+      <div class="layer-bar" style="background:rgba(184,168,130,0.5);width:72%;">04 GEOLOGIA</div>
+      <div class="layer-bar" style="background:rgba(160,144,112,0.45);width:65%;">05 MORFOLOGIA</div>
+      <div class="layer-bar" style="background:rgba(232,93,36,0.8);width:100%;border:1px solid var(--ore);">06 MATCHED FILTER</div>
+    </div>
+  </div>
+
+  <div class="phase" id="phase4">
+    <div class="diamond-alert" id="dAlert">◇ <span class="np">NP 82.7</span></div>
+    <div class="diamond-sub" id="dSub">REE Clay Detected · Alta Confiança · Argila Iônica</div>
+  </div>
+
+  <div class="phase" id="phase5">
+    <div class="countdown"><span id="daysCount">22</span> dias</div>
+    <div class="countdown-label">SIMEXMIN 2026 · Belo Horizonte</div>
+    <div class="cta-text">Uma plataforma. Sete camadas. Um ranking.<br>Quer saber mais antes de todo mundo?</div>
+    <button class="cta-btn" onclick="openModal()">→ Solicite acesso antecipado</button>
+  </div>
+
+  <canvas id="terrainCanvas"></canvas>
+</div>
+
+<button class="replay-btn" id="replayBtn" onclick="location.reload()">Replay</button>
+
+<!-- ════ LEAD CAPTURE MODAL ════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+
+    <div id="formView">
+      <h2>Acesso <span>antecipado</span></h2>
+      <p>Deixe seu contato e receba informações exclusivas antes do lançamento no SIMEXMIN 2026.</p>
+
+      <!--
+        ════════════════════════════════════════════
+        INSTRUÇÕES PARA DEPLOY:
+        1. Crie um Google Forms com campos:
+           Nome, Email, LinkedIn, Empresa
+        2. Copie o link do form
+        3. Substitua https://docs.google.com/forms/d/e/1FAIpQLSdwDK-VkFaW17dvI3pai4R_BoeWDWUYtrB7NJHTBHclsMMc7Q/viewform abaixo pelo link real
+           Ex: https://docs.google.com/forms/d/e/1FAIpQL.../viewform
+        ════════════════════════════════════════════
+      -->
+      <div style="text-align:center;padding:16px 0;">
+        <div style="font-size:48px;margin-bottom:16px;">◇</div>
+        <p style="margin-bottom:24px;color:var(--e8);line-height:1.6;">
+          Preencha o formulário rápido e garanta<br>informações exclusivas antes do lançamento.
+        </p>
+        <a id="gformLink" href="https://docs.google.com/forms/d/e/1FAIpQLSdwDK-VkFaW17dvI3pai4R_BoeWDWUYtrB7NJHTBHclsMMc7Q/viewform" target="_blank" rel="noopener"
+           class="submit-btn" style="display:inline-flex;text-decoration:none;align-items:center;gap:8px;"
+           onclick="trackLead()">
+          → Preencher formulário
+        </a>
+      </div>
+      <div class="privacy">Seus dados são confidenciais e serão usados exclusivamente para contato sobre o SIMEXMIN 2026.</div>
+    </div>
+
+    <div id="successView" style="display:none;">
+      <div class="success-msg">
+        <div class="check">◇</div>
+        <h3>Obrigado!</h3>
+        <p>Após preencher o formulário, entraremos em contato em breve com informações exclusivas.<br><br>
+        <strong>SIMEXMIN 2026</strong><br>Belo Horizonte</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════ COUNTDOWN DINÂMICO ════
+(function(){
+  var simexmin = new Date('2026-05-16T00:00:00-03:00');
+  var now = new Date();
+  var diff = Math.ceil((simexmin - now) / (1000*60*60*24));
+  if(diff > 0) document.getElementById('daysCount').textContent = diff;
+})();
+
+// ════ MODAL ════
+function openModal(){
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='auto';
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// Track when someone clicks the form link
+function trackLead(){
+  setTimeout(function(){
+    document.getElementById('formView').style.display='none';
+    document.getElementById('successView').style.display='block';
+  }, 500);
+}
+
+// ════ FILM TIMELINE ════
+var timeline=[
+  {t:0,fn:()=>{document.getElementById('mtnSvg').classList.add('show');}},
+  {t:2,fn:()=>{doScratch();}},{t:2.5,fn:()=>{document.getElementById('gradBg').style.opacity='1';}},
+  {t:3,fn:()=>{document.getElementById('gridBg').style.opacity='1';doScratch();}},
+  {t:3.5,fn:()=>{showPhase('phase1');}},{t:5,fn:()=>{doScratch();}},{t:7,fn:()=>{doScratch();}},
+  {t:8,fn:()=>{showPhase('phase2');revealCaps();}},{t:10,fn:()=>{doScratch();}},{t:12,fn:()=>{doScratch();}},
+  {t:14,fn:()=>{showPhase('phase3');revealLayers();doScratch();}},{t:16,fn:()=>{doScratch();}},
+  {t:18,fn:()=>{showPhase('phase4');doScratch();document.getElementById('dAlert').classList.add('show');
+    setTimeout(()=>document.getElementById('dSub').classList.add('show'),300);}},
+  {t:20,fn:()=>{doScratch();doScratch();}},
+  {t:22,fn:()=>{showPhase('phase5');document.getElementById('terrainCanvas').style.opacity='0.3';}},
+  {t:24,fn:()=>{doScratch();}},{t:26,fn:()=>{document.getElementById('replayBtn').style.opacity='1';}},
+];
+function showPhase(id){document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function revealCaps(){document.querySelectorAll('.cap-item').forEach((el,i)=>setTimeout(()=>el.classList.add('show'),i*350));}
+function revealLayers(){document.querySelectorAll('.layer-bar').forEach((el,i)=>setTimeout(()=>el.classList.add('show'),i*250));}
+function doScratch(){var el=document.getElementById('scratch');el.classList.remove('active');void el.offsetWidth;el.classList.add('active');
+  var hg=document.getElementById('hglitch');hg.style.top=(Math.random()*80+10)+'%';hg.style.opacity='1';setTimeout(()=>hg.style.opacity='0',60);}
+
+// ════ TERRAIN ════
+var cv=document.getElementById('terrainCanvas'),c2=cv.getContext('2d'),tT=0;
+function rsz(){cv.width=window.innerWidth;cv.height=window.innerHeight*0.25;}
+rsz();window.addEventListener('resize',rsz);
+function drawT(){c2.clearRect(0,0,cv.width,cv.height);
+  for(var r=0;r<12;r++){c2.beginPath();for(var c=0;c<40;c++){var x=c*cv.width/39,nx=c/40,nz=r/12;
+    var h=Math.sin(nx*6+tT*0.3)*10+Math.sin(nz*4+tT*0.2)*6+Math.cos(nx*3+nz*5)*5;
+    var m2=Math.max(0,(0.3-Math.abs(nx-0.5)))*35;var y=r*cv.height/11-h-m2+cv.height*0.35;
+    if(c===0)c2.moveTo(x,y);else c2.lineTo(x,y);}
+    c2.strokeStyle='rgba(20,20,18,'+(0.03+r/12*0.05)+')';c2.lineWidth=0.5;c2.stroke();}
+  tT+=0.008;requestAnimationFrame(drawT);}
+
+// ════ AUDIO ════
+function buildAudio(){if(window._a)return;var ac=new(window.AudioContext||window.webkitAudioContext)();window._a=ac;
+  if(ac.state==='suspended')ac.resume();var m=ac.createGain();m.gain.value=0.3;m.connect(ac.destination);
+  var N=ac.currentTime,bpm=88,bt=60/bpm,br=bt*4,dur=28;
+  var nL=ac.sampleRate*0.15,nB=ac.createBuffer(1,nL,ac.sampleRate),nD=nB.getChannelData(0);
+  for(var i=0;i<nL;i++)nD[i]=Math.random()*2-1;
+  function dr(f,s,d){var o=ac.createOscillator(),fi=ac.createBiquadFilter(),e=ac.createGain();o.type='sawtooth';o.frequency.value=f;fi.type='lowpass';fi.frequency.value=280;fi.Q.value=2;e.gain.setValueAtTime(0,s);e.gain.linearRampToValueAtTime(0.035,s+2.5);e.gain.setValueAtTime(0.035,s+d-3);e.gain.linearRampToValueAtTime(0,s+d);o.connect(fi);fi.connect(e);e.connect(m);o.start(s);o.stop(s+d+0.1);}
+  dr(55,N,dur);dr(82.5,N+0.05,dur);dr(110,N+0.1,dur);
+  function kk(t,v){var o=ac.createOscillator(),e=ac.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(38,t+0.14);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(0.001,t+0.28);o.connect(e);e.connect(m);o.start(t);o.stop(t+0.35);}
+  function hh(t,v){var s=ac.createBufferSource();s.buffer=nB;var fi=ac.createBiquadFilter();fi.type='highpass';fi.frequency.value=7500;var e=ac.createGain();e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(0.001,t+0.035);s.connect(fi);fi.connect(e);e.connect(m);s.start(t);s.stop(t+0.05);}
+  function ap(f,t){var o=ac.createOscillator(),fi=ac.createBiquadFilter(),e=ac.createGain();o.type='sawtooth';o.frequency.value=f;fi.type='lowpass';fi.Q.value=7;fi.frequency.setValueAtTime(350,t);fi.frequency.linearRampToValueAtTime(1600,t+0.03);fi.frequency.exponentialRampToValueAtTime(280,t+bt*0.4);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(0.055,t+0.008);e.gain.linearRampToValueAtTime(0,t+bt*0.42);o.connect(fi);fi.connect(e);e.connect(m);o.start(t);o.stop(t+bt*0.5);}
+  function dj(t,tp,v){var fs={tone:220,slap:440,bass:130},dc={tone:0.15,slap:0.06,bass:0.2},na={tone:0.08,slap:0.2,bass:0.04};var o=ac.createOscillator(),oe=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(fs[tp],t);o.frequency.exponentialRampToValueAtTime(fs[tp]*0.6,t+dc[tp]);oe.gain.setValueAtTime(v*0.6,t);oe.gain.exponentialRampToValueAtTime(0.001,t+dc[tp]+0.05);o.connect(oe);oe.connect(m);o.start(t);o.stop(t+dc[tp]+0.1);var ns=ac.createBufferSource();ns.buffer=nB;var nf=ac.createBiquadFilter();nf.type=tp==='slap'?'bandpass':'lowpass';nf.frequency.value=tp==='slap'?2500:800;nf.Q.value=tp==='slap'?3:1;var ne=ac.createGain();ne.gain.setValueAtTime(v*na[tp],t);ne.gain.exponentialRampToValueAtTime(0.001,t+(tp==='slap'?0.04:0.08));ns.connect(nf);nf.connect(ne);ne.connect(m);ns.start(t);ns.stop(t+0.12);}
+  function pm(t,v){for(var c=0;c<3;c++){var cs=ac.createBufferSource();cs.buffer=nB;var cf=ac.createBiquadFilter();cf.type='bandpass';cf.frequency.value=1800+c*400;cf.Q.value=2;var ce=ac.createGain();var of2=c*0.008;ce.gain.setValueAtTime(v*0.15,t+of2);ce.gain.exponentialRampToValueAtTime(0.001,t+of2+0.06);cs.connect(cf);cf.connect(ce);ce.connect(m);cs.start(t+of2);cs.stop(t+of2+0.08);}}
+  function sc(t){var o=ac.createOscillator(),fi=ac.createBiquadFilter(),e=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(2000,t+0.04);o.frequency.exponentialRampToValueAtTime(100,t+0.08);fi.type='bandpass';fi.frequency.value=1500;fi.Q.value=4;e.gain.setValueAtTime(0.08,t);e.gain.exponentialRampToValueAtTime(0.001,t+0.1);o.connect(fi);fi.connect(e);e.connect(m);o.start(t);o.stop(t+0.12);var ns=ac.createBufferSource();ns.buffer=nB;var nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.setValueAtTime(800,t);nf.frequency.exponentialRampToValueAtTime(4000,t+0.05);nf.frequency.exponentialRampToValueAtTime(600,t+0.1);nf.Q.value=3;var ne=ac.createGain();ne.gain.setValueAtTime(0.06,t);ne.gain.exponentialRampToValueAtTime(0.001,t+0.1);ns.connect(nf);nf.connect(ne);ne.connect(m);ns.start(t);ns.stop(t+0.12);}
+  function ag(t,f){var o1=ac.createOscillator(),o2=ac.createOscillator(),e=ac.createGain();o1.type='triangle';o2.type='triangle';o1.frequency.value=f;o2.frequency.value=f*1.504;e.gain.setValueAtTime(0.04,t);e.gain.exponentialRampToValueAtTime(0.001,t+0.1);o1.connect(e);o2.connect(e);e.connect(m);o1.start(t);o2.start(t);o1.stop(t+0.12);o2.stop(t+0.12);}
+  var aN=[146.83,174.61,196,220,261.63,293.66,220,196],mk=[1,0,0,0.6,0,0.8,0,0.6,0.4,0,0,0.6,0,1,0,0.5];
+  var dp=[{t:'bass',v:0.8},null,{t:'tone',v:0.5},null,{t:'slap',v:0.7},null,{t:'tone',v:0.4},null,{t:'bass',v:0.6},null,{t:'slap',v:0.7},null,{t:'tone',v:0.5},null,{t:'tone',v:0.3},null];
+  var pH=[0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0],cB=[0,0.75,1.5,2.25,3];
+  for(var b=0;b<10;b++){var bs=N+1+b*br;if(bs>N+dur-2)break;
+    for(var p=0;p<16;p++){var tt=bs+p*bt*0.25;if(tt>N+dur-1)break;if(mk[p]>0)kk(tt,mk[p]*0.16);hh(tt,0.018+(p%4===0?0.01:0));
+      if(b>=1&&dp[p]){dj(tt,dp[p].t,dp[p].v*Math.min((b-1)/3,1)*0.5);}if(b>=2&&pH[p])pm(tt,0.4*Math.min((b-2)/2,1));}
+    for(var a=0;a<8;a++){var at2=N+2+b*br+a*bt*0.5;if(at2>N+dur-2)break;ap(aN[a],at2);}
+    if(b>=1)for(var cc=0;cc<cB.length;cc++){var ct=bs+cB[cc]*bt;if(ct>N+dur-2)break;ag(ct,cc%2===0?1200:900);}}
+  [2,3,5,7,10,12,14,16,18,20,24].forEach(s=>sc(N+s));
+  for(var sb=0;sb<6;sb++){var sbt=N+1+sb*br*1.5;if(sbt>N+dur-3)break;var o=ac.createOscillator(),e=ac.createGain();o.type='sine';o.frequency.setValueAtTime(55,sbt);o.frequency.exponentialRampToValueAtTime(42,sbt+br*0.5);e.gain.setValueAtTime(0,sbt);e.gain.linearRampToValueAtTime(0.1,sbt+0.03);e.gain.setValueAtTime(0.1,sbt+br*0.7);e.gain.linearRampToValueAtTime(0,sbt+br);o.connect(e);e.connect(m);o.start(sbt);o.stop(sbt+br+0.05);}
+  var io=ac.createOscillator(),ie=ac.createGain();io.type='sine';io.frequency.setValueAtTime(200,N+18);io.frequency.exponentialRampToValueAtTime(30,N+18.6);ie.gain.setValueAtTime(0.35,N+18);ie.gain.exponentialRampToValueAtTime(0.001,N+19.2);io.connect(ie);ie.connect(m);io.start(N+18);io.stop(N+19.5);dj(N+18,'bass',1);dj(N+18.15,'slap',0.7);pm(N+18.3,0.8);
+  var ri=ac.createOscillator(),rf=ac.createBiquadFilter(),re=ac.createGain();ri.type='sawtooth';ri.frequency.setValueAtTime(70,N+16);ri.frequency.exponentialRampToValueAtTime(350,N+18);rf.type='lowpass';rf.frequency.setValueAtTime(150,N+16);rf.frequency.exponentialRampToValueAtTime(2500,N+17.8);rf.frequency.linearRampToValueAtTime(80,N+18.5);rf.Q.value=5;re.gain.setValueAtTime(0,N+16);re.gain.linearRampToValueAtTime(0.12,N+17);re.gain.linearRampToValueAtTime(0.15,N+17.8);re.gain.linearRampToValueAtTime(0,N+18.8);ri.connect(rf);rf.connect(re);re.connect(m);ri.start(N+16);ri.stop(N+19);
+  m.gain.setValueAtTime(0.3,N+dur-4);m.gain.linearRampToValueAtTime(0,N+dur);setTimeout(()=>{if(window._a){window._a.close();window._a=null;}},dur*1000+1000);}
+
+function startFilm(){var sp=document.getElementById('splash');sp.style.opacity='0';setTimeout(()=>sp.remove(),800);
+  buildAudio();drawT();document.getElementById('terrainCanvas').style.opacity='0.15';
+  var st=Date.now();(function tick(){var el=(Date.now()-st)/1000;timeline.forEach(ev=>{if(!ev.done&&el>=ev.t){ev.fn();ev.done=true;}});if(el<30)requestAnimationFrame(tick);})();}
+</script>
+</body>
+</html>
